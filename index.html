@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Overtime Requests</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--text:#18212d;--muted:#6b7686;--line:#e3e7ed;--accent:#1f5fbf;--on:#fff;--bad:#c53b2d;--ok:#1b7b45;--okbg:#e5f4ec;--wait:#b7791f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10161e;--card:#18202b;--text:#e8edf3;--muted:#94a1b3;--line:#2a3544;--accent:#5b9bff;--on:#0b1220;--bad:#ff7b6b;--ok:#6fd49b;--okbg:#173324;--wait:#e0b050;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10161e;--card:#18202b;--text:#e8edf3;--muted:#94a1b3;--line:#2a3544;--accent:#5b9bff;--on:#0b1220;--bad:#ff7b6b;--ok:#6fd49b;--okbg:#173324;--wait:#e0b050;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+[hidden]{display:none!important}
+.wrap{max-width:720px;margin:0 auto;padding:28px 16px 56px}
+h1{font-size:1.45rem;margin:0}
+.sub{color:var(--muted);margin:4px 0 20px;font-size:.95rem}
+.tabs{display:flex;gap:4px;padding:4px;background:var(--line);border-radius:12px;margin-bottom:20px;overflow-x:auto}
+.tabs button{flex:1 0 auto;border:0;background:none;color:var(--muted);font:inherit;font-size:.9rem;font-weight:600;padding:8px 14px;border-radius:9px;cursor:pointer;white-space:nowrap}
+.tabs button.on{background:var(--card);color:var(--text);box-shadow:0 1px 3px #0002}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:14px}
+.card h2{font-size:.72rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:0 0 14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.full{grid-column:1/-1}
+@media(max-width:560px){.grid{grid-template-columns:1fr}}
+label{display:block;font-size:.85rem;font-weight:600;margin-bottom:5px}
+.r::after{content:" *";color:var(--bad)}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);font:inherit}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:0;border-color:var(--accent)}
+.bad{border-color:var(--bad)!important}
+.hint,.muted{color:var(--muted);font-size:.85rem}
+.total{display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:10px;background:var(--okbg);color:var(--ok);font-weight:700}
+.wrow{display:grid;grid-template-columns:2fr 1.2fr auto;gap:8px;margin-bottom:8px}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);padding:10px 14px}
+button.sm{padding:6px 10px;font-size:.82rem}
+button.primary{background:var(--accent);color:var(--on);border-color:var(--accent);font-weight:700;width:100%;padding:13px}
+details summary{cursor:pointer;font-weight:600;font-size:.9rem;color:var(--accent)}
+details .grid{margin-top:14px}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:.9rem;margin:0}
+.chk input{width:auto;margin-top:5px}
+.msg{color:var(--bad);font-size:.85rem;min-height:1.2em;margin:10px 0}
+.ok-card{border-color:var(--ok);background:var(--okbg)}
+.pill{font-size:.72rem;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--line);color:var(--muted);white-space:nowrap}
+.pill.ok{background:var(--okbg);color:var(--ok)}
+.pill.no{color:var(--bad);background:transparent;border:1px solid var(--bad)}
+.rc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:12px;font-size:.92rem}
+.rh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.kv{display:grid;grid-template-columns:90px 1fr;gap:4px 12px;margin:0}
+.kv dt{color:var(--muted)}.kv dd{margin:0;overflow-wrap:anywhere}
+.tl{list-style:none;margin:12px 0 0;padding:12px 0 0;border-top:1px solid var(--line)}
+.tl li{display:flex;gap:10px;padding:3px 0}
+.dot{flex:none;width:10px;height:10px;border-radius:50%;margin-top:7px;background:var(--line)}
+.dot.ok{background:var(--ok)}.dot.no{background:var(--bad)}.dot.wait{background:var(--wait)}
+.dec{margin-top:12px;display:grid;gap:8px}
+.dec .row2{display:flex;gap:8px}.dec button{flex:1;font-weight:700}
+.dec .ok{background:var(--ok);color:var(--bg);border-color:var(--ok)}.dec .no{color:var(--bad);border-color:var(--bad)}
+.empty{text-align:center;color:var(--muted);padding:32px 0}
+.notice{background:var(--okbg);color:var(--ok);padding:10px 14px;border-radius:10px;margin-bottom:14px;font-size:.9rem}
+.rb{margin-bottom:12px}.chip{display:inline-flex;gap:6px;align-items:center;background:var(--line);border-radius:99px;padding:3px 6px 3px 12px;margin:4px 6px 0 0;font-size:.88rem}
+.chip button{border:0;background:none;padding:0 4px;color:var(--muted)}
+.hit{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.hit select{width:auto}#ubar a{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>⏱️ Overtime requests</h1>
+  <p class="sub">Each request is approved by the project manager first, then the general manager.</p>
+  <div class="hint" id="ubar" style="margin:-12px 0 16px" hidden></div>
+
+  <nav class="tabs" id="tabs" hidden>
+    <button type="button" data-t="apply" class="on">Apply</button>
+    <button type="button" data-t="status">Status <span id="c-all"></span></button>
+    <button type="button" data-t="pm" hidden>Project manager <span id="c-pm"></span></button>
+    <button type="button" data-t="gm" hidden>General manager <span id="c-gm"></span></button>
+    <button type="button" data-t="setup" hidden>Approvers</button>
+  </nav>
+
+  <section id="v-apply" hidden>
+    <div class="card ok-card" id="done" hidden>
+      <b>✅ Request submitted</b>
+      <p style="margin:6px 0 12px">Reference <b id="ref"></b> is now waiting for the project manager.</p>
+      <button type="button" id="goStatus">View status</button> <button type="button" id="newreq">New request</button>
+    </div>
+    <form id="f" novalidate onsubmit="return false">
+      <div class="card">
+        <h2>Requester</h2>
+        <div class="grid">
+          <div><label class="r" for="name">Full name</label><input id="name" autocomplete="name"></div>
+          <div><label class="r" for="empid">Employee ID</label><input id="empid"></div>
+          <div class="full"><label class="r" for="dept">Department / section</label>
+            <select id="dept"><option value="">Select…</option><option>Structural</option><option>Welding</option><option>Piping</option><option>Blasting &amp; Painting</option><option>Scaffolding</option><option>Machine Installation</option><option>Electrical &amp; Instrumentation</option><option>Maintenance</option></select></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Overtime</h2>
+        <div class="grid">
+          <div><label class="r" for="date">Date</label><input type="date" id="date"></div>
+          <div><label class="r" for="otype">Day type</label>
+            <select id="otype"><option value="">Select…</option><option>Normal working day</option><option>Rest day</option><option>Public holiday</option></select></div>
+          <div><label class="r" for="start">Start time</label><input type="time" id="start"></div>
+          <div><label class="r" for="end">End time</label><input type="time" id="end"></div>
+          <div class="full"><label>Hours per person</label><div class="total" id="total">—</div><div class="hint">An end time earlier than the start is treated as past midnight.</div></div>
+          <div><label class="r" for="loc">Project / work location</label><input id="loc"></div>
+          <div><label class="r" for="cat">Reason</label>
+            <select id="cat"><option value="">Select…</option><option>Urgent deadline</option><option>Breakdown / emergency</option><option>Staff shortage</option><option>Scheduled maintenance</option><option>Customer / client request</option><option>Other</option></select></div>
+          <div class="full"><label class="r" for="reason">Justification</label><textarea id="reason" rows="3" placeholder="What work needs to be done, and why it cannot be finished in normal hours."></textarea></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Manpower</h2>
+        <div id="workers"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <button type="button" class="sm" id="addw">+ Add worker</button>
+          <span class="muted"><b id="hc">0</b> workers · <b id="mh">—</b> total</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <details>
+          <summary>More details (optional)</summary>
+          <div class="grid">
+            <div><label for="contact">Contact (phone or email)</label><input id="contact" autocomplete="email"></div>
+            <div><label for="job">Job / work order no.</label><input id="job"></div>
+            <div><label for="meal">Meal / allowance</label><select id="meal"><option>No</option><option>Meal</option><option>Transport</option><option>Meal &amp; transport</option></select></div>
+            <div><label for="remarks">Remarks</label><input id="remarks"></div>
+          </div>
+        </details>
+      </div>
+
+      <div class="card"><label class="chk" id="declL"><input type="checkbox" id="decl"><span>I confirm these details are accurate and the overtime is necessary. It must be approved before it starts.</span></label></div>
+      <div class="msg" id="verr"></div>
+      <button class="primary" id="submit" type="button">Submit request</button>
+    </form>
+  </section>
+
+  <section id="v-status" hidden>
+    <div id="nb"></div>
+    <label class="chk" style="margin-bottom:14px"><input type="checkbox" id="mine"><span>Only my requests</span></label>
+    <div id="l-all"></div>
+  </section>
+  <section id="v-pm" hidden><p class="hint" style="margin-top:0">Requests waiting for your approval. Approved requests go on to the general manager.</p><div id="l-pm"></div></section>
+  <section id="v-gm" hidden><p class="hint" style="margin-top:0">Approved by the project manager and waiting for your final approval.</p><div id="l-gm"></div></section>
+  <section id="v-setup" hidden>
+    <div class="card"><h2>People and roles</h2><div id="people"></div>
+      <p class="hint">Set each person as Requester, Project manager or General manager. Only a project manager can give the first approval and only a general manager the final one. Everyone else can only view status.</p></div>
+  </section>
+  <section id="v-auth" hidden>
+    <div class="card"><h2>Sign in</h2>
+      <div class="grid">
+        <div class="full" id="nameRow" hidden><label for="aname">Full name</label><input id="aname" autocomplete="name"></div>
+        <div><label for="aemail">Email</label><input id="aemail" type="email" autocomplete="email"></div>
+        <div><label for="apass">Password</label><input id="apass" type="password" autocomplete="current-password"></div>
+      </div>
+      <div class="msg" id="aerrmsg"></div>
+      <div style="display:flex;gap:8px"><button class="primary" id="signin" type="button" style="flex:1;width:auto">Sign in</button><button type="button" id="toggleSign" style="flex:1">Create account</button></div>
+    </div>
+    <p class="hint">New accounts can submit and view requests. An admin assigns approver roles.</p>
+  </section>
+  <p class="hint" id="sync">Connecting…</p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.3/dist/umd/supabase.js"></script>
+<script>
+/* === Paste your Supabase Project URL and PUBLISHABLE key (sb_publishable_...) here.
+   Never paste the secret key (sb_secret_...) into this file. === */
+var SUPABASE_URL="https://ncaioakgnltvntyrxvup.supabase.co",SUPABASE_KEY="sb_publishable_6i4Dhx1_TzT3y2g3NfJUtA_COBibtTO";
+var $=function(i){return document.getElementById(i)};
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+var sb=null,ME={id:null,name:"",role:"requester"},REQ=[],PEOPLE=[],NAMES={},held=false,TAB="apply";
+var LBL={pending_pm:"Awaiting project manager",pending_gm:"Awaiting general manager",approved:"Approved",rejected_pm:"Rejected by project manager",rejected_gm:"Rejected by general manager"};
+
+/* ---------- form ---------- */
+function hours(){var s=$("start").value,e=$("end").value;if(!s||!e)return null;var a=s.split(":"),b=e.split(":"),m=(+b[0]*60+ +b[1])-(+a[0]*60+ +a[1]);if(m<=0)m+=1440;return m/60}
+function fmt(h){return h===null?"—":(Math.round(h*100)/100)+" h"}
+function names(){var o=[];document.querySelectorAll(".wrow").forEach(function(r){var n=r.children[0].value.trim();if(n)o.push({n:n,id:r.children[1].value.trim()})});return o}
+function refresh(){var h=hours(),c=names().length;$("total").textContent=fmt(h);$("hc").textContent=c;$("mh").textContent=h===null?"—":fmt(h*c)}
+function addWorker(){
+  var r=document.createElement("div");r.className="wrow";
+  r.innerHTML='<input placeholder="Worker name" aria-label="Worker name"><input placeholder="Employee ID" aria-label="Worker ID"><button type="button" class="sm" aria-label="Remove">✕</button>';
+  r.children[0].addEventListener("input",refresh);
+  r.children[2].addEventListener("click",function(){if(document.querySelectorAll(".wrow").length>1){r.remove();refresh()}});
+  $("workers").appendChild(r);
+}
+addWorker();
+$("addw").addEventListener("click",addWorker);
+$("start").addEventListener("input",refresh);$("end").addEventListener("input",refresh);
+
+var REQD=["name","empid","dept","date","otype","start","end","loc","cat","reason"];
+function validate(){
+  var ok=true;
+  REQD.forEach(function(id){var b=!$(id).value.trim();$(id).classList.toggle("bad",b);if(b)ok=false});
+  var w=names().length===0;document.querySelector(".wrow input").classList.toggle("bad",w);if(w)ok=false;
+  var d=!$("decl").checked;$("declL").style.color=d?"var(--bad)":"";if(d)ok=false;
+  $("verr").textContent=ok?"":"Please complete the highlighted fields"+(w?" and add at least one worker":"")+".";
+  return ok;
+}
+function saveReq(r){
+  if(!sb||!ME.id){$("verr").textContent="Sign in to submit a request.";return}
+  sb.from("requests").insert({ref:r.ref,data:r}).then(function(x){
+    if(x.error){$("verr").textContent="Could not submit: "+x.error.message;return}
+    $("ref").textContent=r.ref;$("done").hidden=false;$("f").hidden=true;window.scrollTo({top:0,behavior:"smooth"});load();
+  });
+}
+$("submit").addEventListener("click",function(){
+  if(!validate()){var f=document.querySelector(".bad");if(f)f.scrollIntoView({block:"center"});return}
+  var v=function(i){return $(i).value.trim()};
+  saveReq({ref:"OT-"+v("date").replace(/-/g,"")+"-"+Math.random().toString(36).slice(2,6).toUpperCase(),
+    name:v("name"),empid:v("empid"),dept:v("dept"),contact:v("contact"),date:v("date"),otype:v("otype"),start:v("start"),end:v("end"),hours:hours(),
+    loc:v("loc"),job:v("job"),cat:v("cat"),reason:v("reason"),workers:names(),meal:v("meal"),remarks:v("remarks"),ts:Date.now()});
+});
+$("newreq").addEventListener("click",function(){
+  $("done").hidden=true;$("f").hidden=false;
+  ["date","start","end","loc","job","reason","remarks"].forEach(function(i){$(i).value=""});
+  $("otype").value="";$("cat").value="";$("decl").checked=false;$("workers").innerHTML="";addWorker();refresh();
+});
+$("goStatus").addEventListener("click",function(){$("mine").checked=true;showTab("status")});
+
+/* ---------- approval logic ---------- */
+function decOf(r,st){
+  var a=(r._ap||[]).filter(function(x){return x.stage===st})[0];
+  return a?{uid:a.user_id,ok:a.ok,c:a.comment,at:+new Date(a.created_at)}:null;
+}
+function info(r){
+  var p=decOf(r,"pm"),g=null,s="pending_pm";
+  if(p){if(!p.ok)s="rejected_pm";else{g=decOf(r,"gm");s=!g?"pending_gm":g.ok?"approved":"rejected_gm"}}
+  return{s:s,p:p,g:g};
+}
+function decide(c,st,ok){
+  var ref=c.dataset.ref,m=c.querySelector(".acom").value.trim(),e=c.querySelector(".aerr");
+  var r=REQ.filter(function(x){return x.ref===ref})[0];
+  if(!r||info(r).s!=="pending_"+st){e.textContent="This request has already been actioned.";return}
+  if(!ok&&!m){e.textContent="Add a comment explaining the rejection.";return}
+  sb.from("approvals").insert({request_id:r._id,stage:st,ok:ok,comment:m||null}).then(function(x){
+    if(x.error){e.textContent=x.error.code==="23505"?"This request has already been actioned.":"Not allowed, or could not save.";return}
+    load();
+  });
+}
+
+/* ---------- rendering ---------- */
+function nm(id){return NAMES[id]||"Approver"}
+function pill(s){return '<span class="pill'+(s==="approved"?" ok":s.indexOf("rejected")===0?" no":"")+'">'+LBL[s]+'</span>'}
+function step(l,d,w,idle){
+  if(d)return '<li><i class="dot '+(d.ok?"ok":"no")+'"></i><span><b>'+l+'</b> '+(d.ok?"approved":"rejected")+' by '+esc(nm(d.uid))+' · '+esc(new Date(d.at).toLocaleDateString())+(d.c?'<br><span class="muted">“'+esc(d.c)+'”</span>':"")+'</span></li>';
+  return '<li><i class="dot'+(w?" wait":"")+'"></i><span><b>'+l+'</b> '+(w?"waiting":idle)+'</span></li>';
+}
+function card(r,mode){
+  var f=info(r),w=r.workers||[],other=[];
+  if(r.meal&&r.meal!=="No")other.push(r.meal);if(r.remarks)other.push(r.remarks);
+  var h='<article class="rc" data-ref="'+esc(r.ref)+'"><div class="rh"><b>'+esc(r.ref)+'</b>'+pill(f.s)+'</div><dl class="kv">'+
+  '<dt>Requester</dt><dd>'+esc(r.name)+' ('+esc(r.empid)+'), '+esc(r.dept)+'</dd>'+
+  '<dt>When</dt><dd>'+esc(r.date)+' · '+esc(r.start)+'–'+esc(r.end)+' · '+esc(r.otype)+' · '+fmt(r.hours)+' each</dd>'+
+  '<dt>Where</dt><dd>'+esc(r.loc)+(r.job?" · "+esc(r.job):"")+'</dd>'+
+  '<dt>Manpower</dt><dd>'+w.length+' ('+fmt(r.hours*w.length)+' total): '+w.map(function(x){return esc(x.n)}).join(", ")+'</dd>'+
+  '<dt>Reason</dt><dd>'+esc(r.cat)+'. '+esc(r.reason)+'</dd>'+
+  (other.length?'<dt>Other</dt><dd>'+esc(other.join(" · "))+'</dd>':"")+'</dl>'+
+  '<ul class="tl">'+step("Project manager",f.p,f.s==="pending_pm","–")+step("General manager",f.g,f.s==="pending_gm",f.s==="rejected_pm"?"not needed":"after project manager")+'</ul>';
+  if(mode)h+='<div class="dec"><textarea class="acom" rows="2" placeholder="Comment (required if rejecting)"></textarea><div class="aerr msg" style="margin:0"></div><div class="row2"><button type="button" class="ok" data-act="1" data-stage="'+mode+'">Approve</button><button type="button" class="no" data-act="0" data-stage="'+mode+'">Reject</button></div></div>';
+  return h+'</article>';
+}
+function list(a,mode,txt){return a.length?a.map(function(r){return card(r,mode)}).join(""):'<div class="empty">'+txt+'</div>'}
+function draw(){
+  var a=document.activeElement;
+  if(a&&((a.classList&&a.classList.contains("acom"))||(a.dataset&&a.dataset.pid))){held=true;return}
+  held=false;
+  var role=ME.role;
+  document.querySelector('[data-t="pm"]').hidden=role!=="pm";
+  document.querySelector('[data-t="gm"]').hidden=role!=="gm";
+  document.querySelector('[data-t="setup"]').hidden=role!=="admin";
+  if(document.querySelector('[data-t="'+TAB+'"]').hidden){showTab("status");return}
+  var s=REQ.slice().sort(function(x,y){return(y.ts||0)-(x.ts||0)});
+  var pm=s.filter(function(r){return info(r).s==="pending_pm"}),gm=s.filter(function(r){return info(r).s==="pending_gm"});
+  $("c-pm").textContent=pm.length?"("+pm.length+")":"";$("c-gm").textContent=gm.length?"("+gm.length+")":"";
+  $("c-all").textContent=s.length?"("+s.length+")":"";
+  $("l-pm").innerHTML=list(pm,"pm","Nothing waiting for the project manager.");
+  $("l-gm").innerHTML=list(gm,"gm","Nothing waiting for the general manager.");
+  var all=$("mine").checked?s.filter(function(r){return r.uid===ME.id}):s;
+  $("l-all").innerHTML=list(all,null,"No requests yet.");
+  $("nb").innerHTML=(role==="admin"&&!PEOPLE.some(function(p){return p.role==="pm"||p.role==="gm"}))?'<div class="notice">No approvers yet. Assign roles under the Approvers tab.</div>':"";
+  if(role==="admin")$("people").innerHTML=PEOPLE.map(function(p){
+    return '<div class="hit"><span>'+esc(p.name||"Unnamed")+'</span><select data-pid="'+esc(p.id)+'" aria-label="Role">'+["requester","pm","gm","admin"].map(function(k){return '<option value="'+k+'"'+(p.role===k?" selected":"")+'>'+RL[k]+'</option>'}).join("")+'</select></div>';
+  }).join("");
+}
+function showTab(t){
+  TAB=t;
+  ["apply","status","pm","gm","setup"].forEach(function(k){$("v-"+k).hidden=k!==t});
+  document.querySelectorAll("#tabs button").forEach(function(b){b.classList.toggle("on",b.dataset.t===t)});
+  draw();
+}
+/* ---------- Supabase ---------- */
+var RL={requester:"Requester",pm:"Project manager",gm:"General manager",admin:"Admin"},SIGNUP=false;
+function toRec(row){return Object.assign({},row.data,{ref:row.ref,uid:row.user_id,ts:+new Date(row.created_at),_id:row.id,_ap:row.approvals||[]})}
+function gate(){
+  var inn=!!ME.id;
+  $("tabs").hidden=!inn;$("v-auth").hidden=inn;$("ubar").hidden=!inn;
+  if(inn)$("ubar").innerHTML=esc(ME.name||"Signed in")+" · "+esc(RL[ME.role]||ME.role)+' · <a href="#" id="so">Sign out</a>';
+  else["apply","status","pm","gm","setup"].forEach(function(k){$("v-"+k).hidden=true});
+  if(inn)showTab(TAB);
+}
+async function load(){
+  if(!sb||!ME.id)return;
+  var a=await sb.from("requests").select("id,ref,user_id,data,created_at,approvals(stage,ok,comment,user_id,created_at)").order("created_at",{ascending:false});
+  var p=await sb.from("profiles").select("id,name,role").order("name");
+  if(a.error||p.error){$("sync").textContent="Could not load data. Check that the setup SQL has been run.";return}
+  $("sync").textContent="";
+  REQ=a.data.map(toRec);PEOPLE=p.data;NAMES={};PEOPLE.forEach(function(x){NAMES[x.id]=x.name});
+  var me=PEOPLE.filter(function(x){return x.id===ME.id})[0];
+  if(me){ME.role=me.role;ME.name=me.name}
+  gate();
+}
+async function start(session){
+  ME.id=session?session.user.id:null;
+  if(!ME.id){ME.role="requester";ME.name="";REQ=[];PEOPLE=[]}
+  gate();await load();
+}
+$("toggleSign").addEventListener("click",function(){
+  SIGNUP=!SIGNUP;$("nameRow").hidden=!SIGNUP;
+  $("signin").textContent=SIGNUP?"Create account":"Sign in";$("toggleSign").textContent=SIGNUP?"I already have an account":"Create account";
+});
+$("signin").addEventListener("click",async function(){
+  var em=$("aemail").value.trim(),pw=$("apass").value,e=$("aerrmsg");e.textContent="";
+  if(!em||!pw){e.textContent="Enter your email and password.";return}
+  if(SIGNUP&&!$("aname").value.trim()){e.textContent="Enter your full name.";return}
+  var r=SIGNUP?await sb.auth.signUp({email:em,password:pw,options:{data:{name:$("aname").value.trim()}}}):await sb.auth.signInWithPassword({email:em,password:pw});
+  if(r.error){e.textContent=r.error.message;return}
+  if(SIGNUP&&!r.data.session)e.textContent="Account created. Check your email to confirm it, then sign in.";
+});
+document.addEventListener("click",function(e){
+  var t=e.target.closest("#tabs button");if(t){showTab(t.dataset.t);return}
+  var b=e.target.closest("[data-act]");if(b){decide(b.closest(".rc"),b.dataset.stage,b.dataset.act==="1");return}
+  if(e.target.closest("#so")){e.preventDefault();sb.auth.signOut()}
+});
+document.addEventListener("change",function(e){
+  var p=e.target.closest("[data-pid]");if(!p)return;
+  sb.from("profiles").update({role:p.value}).eq("id",p.dataset.pid).then(function(x){if(x.error)$("sync").textContent="Could not change that role.";load()});
+});
+document.addEventListener("focusout",function(){if(held)setTimeout(draw,0)});
+$("mine").addEventListener("change",draw);
+refresh();
+if(!(SUPABASE_URL.indexOf("http")===0&&window.supabase)){$("sync").textContent="Setup needed: paste your Supabase project URL and anon key at the top of the script."}
+else{
+  sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  sb.auth.onAuthStateChange(function(ev,session){setTimeout(function(){start(session)},0)});
+  setInterval(function(){if(!document.hidden)load()},20000);
+}
+</script>
+</body>
+</html>
